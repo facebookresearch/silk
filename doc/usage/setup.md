@@ -32,3 +32,14 @@ Once the environement is ready, please run the following to test if things works
 ./bin/run_tests
 ./bin/run_check_procedures
 ```
+
+## If `make dev_install` cannot find the `silk` package
+
+`setup.py` installs the package `silk` from the `silk` entry at the repository root, which Git tracks as a symbolic link to the `lib` directory. Installation stops with `package directory 'silk' does not exist` when `silk` is missing or is a link to a directory that does not exist, and with `supposed package directory 'silk' exists, but is not a directory` when `silk` exists but is not a directory, for example a plain file. These read-only checks, run from the repository root, show what was checked out:
+
+```bash
+git ls-files -s silk  # mode 120000: Git tracks silk as a symbolic link
+python -c "import os; print(os.readlink('silk') if os.path.islink('silk') else 'not a link', os.path.isdir('silk'))"
+```
+
+With a working link, the second command prints `lib True`. If `silk` is missing, is a link to a directory that does not exist, or is a plain file containing the text `lib` (Git checks symbolic links out that way when `core.symlinks` is `false`, such as on file systems without symbolic links), clone the repository again in a location where Git can create symbolic links.
